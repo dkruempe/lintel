@@ -47,6 +47,9 @@ Check the same locally:
 ./scripts/check-namespace.sh       # public headers only declare inside namespace lintel
 ./scripts/check-tidy.sh master build/tidy   # needs a compile_commands.json without Non-Unity and without PCH
 ./scripts/check-secrets.sh         # plaintext credentials (--staged / --all)
+
+# Global unified quality profile (detects this repository)
+python3 ~/.config/opencode/skills/quality-gates/scripts/quality-check.py fast|standard|full
 ./scripts/install-deps.sh build-essential cmake   # system packages, retrying (see below)
 ```
 

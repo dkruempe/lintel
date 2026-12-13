@@ -29,3 +29,6 @@ cfg/certs/*.key
 cfg/certs/*.crt
 cfg/certs/*.csr
 cfg/certs/*.srl
+
+# Local coverage report output
+coverage/

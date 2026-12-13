@@ -39,11 +39,13 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 # keeps lcov going on the "no data"/"mismatch" errors that a partial build (some
 # translation units not compiled or not run) produces. "negative" is GCC
 # occasionally emitting a -1 counter across concurrently observed .gcda files;
-# lcov treats it as fatal unless it is listed here.
+# lcov treats it as fatal unless it is listed here. "inconsistent" covers
+# lcov 2.x's stricter line/function consistency checks for system headers;
+# "range" covers stale .gcda data after a source line was removed.
 lcov --capture \
   --directory "$BUILD_DIR" \
   --gcov-tool "$GCOV_TOOL" \
-  --ignore-errors mismatch,empty,gcov,source,negative \
+  --ignore-errors mismatch,empty,gcov,source,negative,inconsistent,range \
   --output-file "$WORK_DIR/coverage.raw.info"
 
 # The tracefile lives in the output directory (not the scratch dir) so that CI
@@ -61,12 +63,13 @@ lcov --remove "$WORK_DIR/coverage.raw.info" \
   "$PROJ_ROOT/tests/*" \
   "$PROJ_ROOT/examples/*" \
   "$PROJ_ROOT/benchmarks/*" \
-  --ignore-errors unused,empty \
+  --ignore-errors unused,empty,inconsistent,range \
   --output-file "$OUTPUT_DIR/coverage.info"
 
 genhtml "$OUTPUT_DIR/coverage.info" \
   --output-directory "$OUTPUT_DIR" \
-  --ignore-errors source \
+  --ignore-errors source,range,inconsistent \
+  --synthesize-missing \
   --title "lintel coverage" >/dev/null
 
 summary="$(lcov --summary "$OUTPUT_DIR/coverage.info" 2>&1 || true)"
